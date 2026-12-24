@@ -49,15 +49,25 @@ static FlMethodResponse* set_as_frameless(WindowManagerPlugin* self,
   return FL_METHOD_RESPONSE(fl_method_success_response_new(result));
 }
 
+// The view is already gone when a close request arrives after its window was
+// destroyed; gtk_window_close() does not accept NULL, and there is nothing left
+// to close.
+static void close_window_if_present(WindowManagerPlugin* self) {
+  GtkWindow* window = get_window(self);
+  if (window != nullptr) {
+    gtk_window_close(window);
+  }
+}
+
 static FlMethodResponse* destroy(WindowManagerPlugin* self) {
   self->_is_prevent_close = false;
-  gtk_window_close(get_window(self));
+  close_window_if_present(self);
   return FL_METHOD_RESPONSE(
       fl_method_success_response_new(fl_value_new_bool(true)));
 }
 
 static FlMethodResponse* close(WindowManagerPlugin* self) {
-  gtk_window_close(get_window(self));
+  close_window_if_present(self);
   g_autoptr(FlValue) result = fl_value_new_bool(true);
   return FL_METHOD_RESPONSE(fl_method_success_response_new(result));
 }
