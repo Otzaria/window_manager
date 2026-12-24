@@ -299,15 +299,18 @@ std::optional<LRESULT> WindowManagerPlugin::HandleWindowProc(HWND hWnd,
       rect->bottom = bottom;
     }
   } else if (message == WM_SIZE) {
-    if (window_manager->IsFullScreen() && wParam == SIZE_MAXIMIZED &&
+    // A window that was not maximized enters full screen with SIZE_RESTORED,
+    // and one that was maximized leaves it with SIZE_MAXIMIZED.
+    if (window_manager->IsFullScreen() && wParam != SIZE_MINIMIZED &&
         window_manager->last_state != STATE_FULLSCREEN_ENTERED) {
       _EmitEvent("enter-full-screen");
       window_manager->last_state = STATE_FULLSCREEN_ENTERED;
-    } else if (!window_manager->IsFullScreen() && wParam == SIZE_RESTORED &&
+    } else if (!window_manager->IsFullScreen() && wParam != SIZE_MINIMIZED &&
                window_manager->last_state == STATE_FULLSCREEN_ENTERED) {
       window_manager->ForceChildRefresh();
       _EmitEvent("leave-full-screen");
-      window_manager->last_state = STATE_NORMAL;
+      window_manager->last_state =
+          wParam == SIZE_MAXIMIZED ? STATE_MAXIMIZED : STATE_NORMAL;
     } else if (window_manager->last_state != STATE_FULLSCREEN_ENTERED) {
       if (wParam == SIZE_MAXIMIZED) {
         _EmitEvent("maximize");

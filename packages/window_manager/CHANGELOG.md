@@ -1,6 +1,7 @@
 ## Unreleased
 
 * macOS: emit generic `show` and `hide` events after native visibility changes, preserving queued command order and ignoring calls that do not change visibility.
+* Windows: emit `enter-full-screen` and `leave-full-screen` also when the window was not maximized before entering full screen, and when it returns to the maximized state.
 
 ## 0.5.2
 
