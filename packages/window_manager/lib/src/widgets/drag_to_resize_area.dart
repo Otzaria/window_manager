@@ -56,6 +56,10 @@ class DragToResizeArea extends StatelessWidget {
       child: MouseRegion(
         cursor: cursor,
         child: GestureDetector(
+          // Mouse-only strip (the keyboard has the system Alt+Space menu).
+          // Without this every edge is an unnamed accessibility node with
+          // scroll actions, read by screen readers as an empty item.
+          excludeFromSemantics: true,
           onPanStart: (_) => windowManager.startResizing(resizeEdge),
           onDoubleTap: () => (Platform.isWindows &&
                   (resizeEdge == ResizeEdge.top ||
